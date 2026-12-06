@@ -198,6 +198,64 @@ private fun HomeScaffold() {
     }
 
     @Test
+    fun `Iltix build flag preserves enterprise property across upstream versions`() {
+        listOf(
+            """gradle.extra["isEnterpriseBuild"] as Boolean""",
+            """extra["isEnterpriseBuild"] as Boolean""",
+        ).forEach { getter ->
+            withWorkspace(
+                """import org.gradle.api.Project
+
+/**
+ * Enterprise build detection.
+ */
+val Project.isEnterpriseBuild: Boolean
+    get() = $getter
+""",
+                ENTERPRISE_FILE,
+            ) { file, engine ->
+                BuildSystemPatches(engine).applyAll()
+
+                val failures = engine.failedResults().filter { it.file == ENTERPRISE_FILE }
+                assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+                val content = file.readText()
+                assertTrue(content.contains("""get() = rootProject.file("iltix/lib/build.gradle.kts").exists()"""))
+                assertTrue(content.contains("val Project.isEnterpriseBuild: Boolean\n    get() = $getter"))
+            }
+        }
+    }
+
+    @Test
+    fun `poll vote viewer preserves multiple selection argument`() = withWorkspace(
+        """package io.element.android.features.poll.api.pollcontent
+
+import androidx.compose.runtime.Composable
+
+@Composable
+private fun PollAnswers(
+    answerItems: ImmutableList<PollAnswerItem>,
+    isMultipleSelection: Boolean,
+    onSelectAnswer: (PollAnswer) -> Unit,
+) {
+    answerItems.forEach {
+            PollAnswerView(
+                answerItem = it,
+                isMultipleSelection = isMultipleSelection,
+                modifier = Modifier,
+            )
+    }
+}
+""",
+        POLL_CONTENT_FILE,
+    ) { file, engine ->
+        SourcePatches(engine).applyAll()
+
+        val content = file.readText()
+        assertTrue(content.contains("isMultipleSelection = isMultipleSelection,\n                onViewVotes = onViewVotes,"))
+        assertTrue(content.contains("viewVotesLabel = viewVotesLabel,\n                modifier = Modifier"))
+    }
+
+    @Test
     fun `replaceText rejects semantic changes`() = withWorkspace(
         """fun content() {
     ExpandableBottomSheetLayout(
@@ -271,5 +329,7 @@ value = true,""",
     private companion object {
         const val TARGET_FILE = "Target.kt"
         const val HOME_VIEW_FILE = "features/home/impl/src/main/kotlin/io/element/android/features/home/impl/HomeView.kt"
+        const val ENTERPRISE_FILE = "plugins/src/main/kotlin/Enterprise.kt"
+        const val POLL_CONTENT_FILE = "features/poll/api/src/main/kotlin/io/element/android/features/poll/api/pollcontent/PollContentView.kt"
     }
 }

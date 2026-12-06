@@ -705,14 +705,14 @@ private fun LatestEventValue.senderDisplayNameOrNull(): String? {
         engine.replaceText(
             path,
             """                val messagePreview = room.latestEvent.content()
-                val annotatedMessagePreview = messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview.orEmpty().toString())
+                val annotatedMessagePreview = messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview?.toString().orEmpty())
                 Text(""",
             """                val messagePreview = room.latestEvent.content()
                 val resolvedLatestEventSenderName = rememberIxResolvedDisplayName(
                     userId = room.latestEventSenderId,
                     fallbackName = room.latestEventSenderDisplayName,
                 )
-                val messagePreviewText = messagePreview.orEmpty().toString()
+                val messagePreviewText = messagePreview?.toString().orEmpty()
                 val canRewriteSender = !room.isDm &&
                     !resolvedLatestEventSenderName.isNullOrBlank() &&
                     !room.latestEventSenderDisplayName.isNullOrBlank()
@@ -1543,9 +1543,11 @@ internal fun ThreadTopBarPreview"""
             path,
             """            PollAnswerView(
                 answerItem = it,
+                isMultipleSelection = isMultipleSelection,
                 modifier = Modifier""",
             """            PollAnswerView(
                 answerItem = it,
+                isMultipleSelection = isMultipleSelection,
                 onViewVotes = onViewVotes,
                 viewVotesLabel = viewVotesLabel,
                 modifier = Modifier"""
@@ -1564,10 +1566,12 @@ internal fun ThreadTopBarPreview"""
             path,
             """internal fun PollAnswerView(
     answerItem: PollAnswerItem,
+    isMultipleSelection: Boolean,
     modifier: Modifier = Modifier,
 ) {""",
             """internal fun PollAnswerView(
     answerItem: PollAnswerItem,
+    isMultipleSelection: Boolean,
     onViewVotes: ((PollAnswerItem) -> Unit)? = null,
     viewVotesLabel: String? = null,
     modifier: Modifier = Modifier,
@@ -2521,10 +2525,10 @@ internal fun ThreadTopBarPreview"""
         engine.replaceText(
             path,
             """    val backgroundBubbleColor by rememberUpdatedState(customBackgroundColor ?: MessageEventBubbleDefaults.backgroundBubbleColor(state.isMine))""",
-            """    val backgroundBubbleColor = customBackgroundColor ?: MessageEventBubbleDefaults.backgroundBubbleColor(
+            """    val backgroundBubbleColor by rememberUpdatedState(customBackgroundColor ?: MessageEventBubbleDefaults.backgroundBubbleColor(
         isMine = state.isMine,
         bubbleStyle = bubbleStyle,
-    )"""
+    ))"""
         )
 
         // Update shape function to accept bubbleRadius parameter
@@ -2590,6 +2594,7 @@ internal fun ThreadTopBarPreview"""
         engine.replaceText(
             path,
             """    @Composable
+    @ReadOnlyComposable
     fun backgroundBubbleColor(isMine: Boolean): Color {
         return if (isMine) {
             ElementTheme.colors.messageFromMeBackground
@@ -2598,6 +2603,7 @@ internal fun ThreadTopBarPreview"""
         }
     }""",
             """    @Composable
+    @ReadOnlyComposable
     fun backgroundBubbleColor(isMine: Boolean, bubbleStyle: de.iltix.theme.IxBubbleStyle = LocalIxBubbleStyle.current): Color {
         return if (isMine) {
             bubbleStyle.ownBackgroundColor

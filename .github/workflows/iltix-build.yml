@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout Iltix repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           lfs: true
 
@@ -49,13 +49,13 @@ jobs:
           echo "repo=$REPO" >> "$GITHUB_OUTPUT"
 
       - name: Cache upstream source
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .upstream-cache/${{ steps.config.outputs.tag }}
           key: upstream-${{ steps.config.outputs.tag }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -66,10 +66,10 @@ jobs:
           packages: 'platform-tools'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Cache Gradle wrapper
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/wrapper
@@ -78,7 +78,7 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Cache Gradle build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.gradle/build-cache
           key: gradle-build-cache-${{ hashFiles('**/build.gradle.kts', '**/gradle.properties') }}
@@ -87,7 +87,7 @@ jobs:
 
       - name: Cache patcher JAR
         id: patcher-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: patcher/build/libs/iltix-patcher-1.0.0.jar
           key: patcher-jar-${{ hashFiles('patcher/src/**', 'patcher/build.gradle.kts', 'overlay/**') }}-v2

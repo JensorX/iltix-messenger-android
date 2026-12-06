@@ -114,19 +114,14 @@ haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = 
     private fun patchEnterprise() {
         val path = "plugins/src/main/kotlin/Enterprise.kt"
 
-        // Add isIltixBuild project property after isEnterpriseBuild.
-        engine.replaceText(
+        // Add isIltixBuild independently of the enterprise property implementation.
+        engine.insertBeforeLine(
             path,
-            """val Project.isEnterpriseBuild: Boolean
-    get() = gradle.extra["isEnterpriseBuild"] as Boolean""",
-            """val Project.isEnterpriseBuild: Boolean
-    get() = gradle.extra["isEnterpriseBuild"] as Boolean
-
-/**
- * Are the Iltix overlay modules present?
- */
-val Project.isIltixBuild: Boolean
-    get() = rootProject.file("iltix/lib/build.gradle.kts").exists()"""
+            """^/\*\*""",
+            """val Project.isIltixBuild: Boolean
+    get() = rootProject.file("iltix/lib/build.gradle.kts").exists()
+""",
+            "Enterprise: isIltixBuild flag"
         )
     }
 
