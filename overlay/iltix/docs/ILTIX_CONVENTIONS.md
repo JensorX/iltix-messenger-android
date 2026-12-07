@@ -20,7 +20,7 @@ Iltix is a modular fork of Element X focused on minimal upstream merge conflicts
    - Package: `de.iltix.theme.*`
    - Dependencies: Iltix.components, `libraries/compound`, Material3.
    - Use for: Honey palette fallback, Material You color scheme integration.
-   - `ElementTheme.typography` is a composable getter in the patched upstream. Default-style getters that read it must use `@Composable` and `@ReadOnlyComposable`.
+   - `ElementTheme.typography` is a composable getter in the patched upstream. Default-style getters and style helpers that read it must use `@Composable` and `@ReadOnlyComposable`.
 
 4. **Feature-specific Iltix code in `features/*/impl/src/main/kotlin/de/iltix/`** - Integration points.
    - Keep feature integrations small and gated by `IxPrefs` checks.

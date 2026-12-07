@@ -57,6 +57,7 @@ class SourcePatches(private val engine: PatchEngine) {
         patchTypographyTokens()
         patchElementThemeTypography()
         patchCounterAtomTypography()
+        patchHtmlMessageTypography()
         patchInlineCodeSpanStyle()
 
         val results = engine.getResults()
@@ -2697,6 +2698,18 @@ internal val LocalCompoundTypography = staticCompositionLocalOf<TypographyTokens
         @Composable
         @ReadOnlyComposable
         get() = ElementTheme.typography.fontBodyMdMedium"""
+        )
+    }
+
+    private fun patchHtmlMessageTypography() {
+        val path = "libraries/htmlrenderer/api/src/main/kotlin/io/element/android/libraries/htmlrenderer/api/ui/HtmlMessageContent.kt"
+        engine.addImport(path, "androidx.compose.runtime.ReadOnlyComposable")
+        engine.replaceText(
+            path,
+            "private fun headerTextStyle(level: Int): TextStyle = when (level) {",
+            """@Composable
+@ReadOnlyComposable
+private fun headerTextStyle(level: Int): TextStyle = when (level) {"""
         )
     }
 

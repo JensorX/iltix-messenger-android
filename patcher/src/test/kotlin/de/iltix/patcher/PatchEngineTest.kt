@@ -284,6 +284,42 @@ object CounterAtomDefaults {
     }
 
     @Test
+    fun `HTML heading styles support composable Iltix typography`() = withWorkspace(
+        """package io.element.android.libraries.htmlrenderer.api.ui
+
+import androidx.compose.runtime.Composable
+
+@Composable
+private fun HeaderView(level: Int) {
+    Text(textStyle = headerTextStyle(level))
+}
+
+private fun headerTextStyle(level: Int): TextStyle = when (level) {
+    1, 2 -> ElementTheme.typography.fontHeadingLgBold
+    3 -> ElementTheme.typography.fontHeadingMdBold
+    4 -> ElementTheme.typography.fontHeadingSmMedium
+    5 -> ElementTheme.typography.fontBodyLgMedium
+    else -> ElementTheme.typography.fontBodyMdMedium
+}
+""",
+        HTML_MESSAGE_CONTENT_FILE,
+    ) { file, engine ->
+        val originalMapping = file.readText().substringAfter("= when (level) {")
+        SourcePatches(engine).applyAll()
+
+        val failures = engine.failedResults().filter { it.file == HTML_MESSAGE_CONTENT_FILE }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+        val content = file.readText()
+        assertTrue(content.contains("import androidx.compose.runtime.ReadOnlyComposable"))
+        assertTrue(content.contains(
+            """@Composable
+@ReadOnlyComposable
+private fun headerTextStyle(level: Int): TextStyle = when (level) {"""
+        ))
+        assertEquals(originalMapping, content.substringAfter("= when (level) {"))
+    }
+
+    @Test
     fun `replaceText rejects semantic changes`() = withWorkspace(
         """fun content() {
     ExpandableBottomSheetLayout(
@@ -360,5 +396,6 @@ value = true,""",
         const val ENTERPRISE_FILE = "plugins/src/main/kotlin/Enterprise.kt"
         const val POLL_CONTENT_FILE = "features/poll/api/src/main/kotlin/io/element/android/features/poll/api/pollcontent/PollContentView.kt"
         const val COUNTER_ATOM_FILE = "libraries/designsystem/src/main/kotlin/io/element/android/libraries/designsystem/atomic/atoms/CounterAtom.kt"
+        const val HTML_MESSAGE_CONTENT_FILE = "libraries/htmlrenderer/api/src/main/kotlin/io/element/android/libraries/htmlrenderer/api/ui/HtmlMessageContent.kt"
     }
 }
