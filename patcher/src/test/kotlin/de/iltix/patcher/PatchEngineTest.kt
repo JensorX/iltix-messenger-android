@@ -219,7 +219,8 @@ val Project.isEnterpriseBuild: Boolean
                 val failures = engine.failedResults().filter { it.file == ENTERPRISE_FILE }
                 assertTrue(failures.isEmpty(), failures.joinToString("\n"))
                 val content = file.readText()
-                assertTrue(content.contains("""get() = rootProject.file("iltix/lib/build.gradle.kts").exists()"""))
+                assertTrue(content.contains("""get() = layout.settingsDirectory.file("iltix/lib/build.gradle.kts").asFile.exists()"""))
+                assertFalse(content.contains("rootProject"))
                 assertTrue(content.contains("val Project.isEnterpriseBuild: Boolean\n    get() = $getter"))
             }
         }

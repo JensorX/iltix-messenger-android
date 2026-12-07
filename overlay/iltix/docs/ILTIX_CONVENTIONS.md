@@ -29,6 +29,7 @@ Iltix is a modular fork of Element X focused on minimal upstream merge conflicts
 - **`ix` app flavor** - Distinguished by `applicationId.iltix` suffix.
 - **`ix` source sets** - Resource overrides (drawables, layouts, animations) go in `src/ix/res/`, not `src/main/res/`.
 - **Pattern**: Similar to Enterprise flavor detection in `plugins/Enterprise.kt` - check file existence to determine build.
+- **Gradle isolation**: Resolve the Iltix module marker via `layout.settingsDirectory.file("iltix/lib/build.gradle.kts").asFile`, not `rootProject.file(...)`, to support Isolated Projects.
 - **Example**: In `libraries/designsystem/build.gradle.kts`:
   ```gradle
   sourceSets {

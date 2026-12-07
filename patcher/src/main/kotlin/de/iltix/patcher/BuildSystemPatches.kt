@@ -119,7 +119,7 @@ haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = 
             path,
             """^/\*\*""",
             """val Project.isIltixBuild: Boolean
-    get() = rootProject.file("iltix/lib/build.gradle.kts").exists()
+    get() = layout.settingsDirectory.file("iltix/lib/build.gradle.kts").asFile.exists()
 """,
             "Enterprise: isIltixBuild flag"
         )
