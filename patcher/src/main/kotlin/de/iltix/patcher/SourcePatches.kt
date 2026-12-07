@@ -56,6 +56,7 @@ class SourcePatches(private val engine: PatchEngine) {
         patchPreferencesRootView()
         patchTypographyTokens()
         patchElementThemeTypography()
+        patchCounterAtomTypography()
         patchInlineCodeSpanStyle()
 
         val results = engine.getResults()
@@ -2682,6 +2683,20 @@ internal val LocalCompoundTypography = staticCompositionLocalOf<TypographyTokens
         LocalCompoundColors provides currentCompoundColor,
         LocalCompoundTypography provides compoundTypographyTokens,
         LocalContentColor provides colorScheme.onSurface,"""
+        )
+    }
+
+    private fun patchCounterAtomTypography() {
+        val path = "libraries/designsystem/src/main/kotlin/io/element/android/libraries/designsystem/atomic/atoms/CounterAtom.kt"
+        engine.addImport(path, "androidx.compose.runtime.ReadOnlyComposable")
+        engine.replaceText(
+            path,
+            """    val textStyle: TextStyle
+        get() = ElementTheme.typography.fontBodyMdMedium""",
+            """    val textStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = ElementTheme.typography.fontBodyMdMedium"""
         )
     }
 

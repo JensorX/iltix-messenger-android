@@ -257,6 +257,33 @@ private fun PollAnswers(
     }
 
     @Test
+    fun `counter default style supports composable Iltix typography`() = withWorkspace(
+        """package io.element.android.libraries.designsystem.atomic.atoms
+
+import androidx.compose.runtime.Composable
+
+object CounterAtomDefaults {
+    val textStyle: TextStyle
+        get() = ElementTheme.typography.fontBodyMdMedium
+}
+""",
+        COUNTER_ATOM_FILE,
+    ) { file, engine ->
+        SourcePatches(engine).applyAll()
+
+        val failures = engine.failedResults().filter { it.file == COUNTER_ATOM_FILE }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+        val content = file.readText()
+        assertTrue(content.contains("import androidx.compose.runtime.ReadOnlyComposable"))
+        assertTrue(content.contains(
+            """    val textStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = ElementTheme.typography.fontBodyMdMedium"""
+        ))
+    }
+
+    @Test
     fun `replaceText rejects semantic changes`() = withWorkspace(
         """fun content() {
     ExpandableBottomSheetLayout(
@@ -332,5 +359,6 @@ value = true,""",
         const val HOME_VIEW_FILE = "features/home/impl/src/main/kotlin/io/element/android/features/home/impl/HomeView.kt"
         const val ENTERPRISE_FILE = "plugins/src/main/kotlin/Enterprise.kt"
         const val POLL_CONTENT_FILE = "features/poll/api/src/main/kotlin/io/element/android/features/poll/api/pollcontent/PollContentView.kt"
+        const val COUNTER_ATOM_FILE = "libraries/designsystem/src/main/kotlin/io/element/android/libraries/designsystem/atomic/atoms/CounterAtom.kt"
     }
 }
