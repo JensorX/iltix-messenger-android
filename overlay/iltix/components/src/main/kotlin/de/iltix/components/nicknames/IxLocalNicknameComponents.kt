@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -87,7 +90,9 @@ fun IxLocalNicknameAction(
     }.collectAsState(initial = null)
 
     var isSheetOpen by rememberSaveable(userId) { mutableStateOf(false) }
-    var editedNickname by rememberSaveable(userId, existingNickname) { mutableStateOf(existingNickname.orEmpty()) }
+    val editedNickname = key(userId, existingNickname) {
+        rememberTextFieldState(initialText = existingNickname.orEmpty())
+    }
 
     ListItem(
         modifier = modifier,
@@ -133,10 +138,8 @@ fun IxLocalNicknameAction(
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
                     label = stringResource(R.string.iltix_local_nickname_field_label),
-                    value = editedNickname,
+                    state = editedNickname,
                     placeholder = stringResource(R.string.iltix_local_nickname_field_placeholder),
-                    singleLine = true,
-                    onValueChange = { editedNickname = it },
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(
@@ -144,7 +147,7 @@ fun IxLocalNicknameAction(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         coroutineScope.launch {
-                            nicknameStore.setNickname(userId, editedNickname)
+                            nicknameStore.setNickname(userId, editedNickname.text.toString())
                         }
                         isSheetOpen = false
                     },
@@ -166,7 +169,7 @@ fun IxLocalNicknameAction(
                     text = stringResource(CommonStrings.action_cancel),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        editedNickname = existingNickname.orEmpty()
+                        editedNickname.setTextAndPlaceCursorAtEnd(existingNickname.orEmpty())
                         isSheetOpen = false
                     },
                 )
